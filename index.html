@@ -37,17 +37,6 @@
           <span id="status-text">Klar</span>
         </div>
         <span id="word-count" class="word-count" aria-live="polite">0 ord</span>
-        <button
-          type="button"
-          id="btn-settings"
-          class="btn-icon-settings"
-          aria-label="Innstillinger"
-          title="Innstillinger"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.54a.5.5 0 0 0 .49.42h3.84a.5.5 0 0 0 .49-.42l.36-2.54c.58-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/>
-          </svg>
-        </button>
       </div>
     </header>
 
@@ -82,16 +71,15 @@
         <span id="btn-dictate-label">START DIKTERING</span>
       </button>
 
-      <div class="action-row" role="group" aria-label="Lagre, del og tøm">
-        <button type="button" id="btn-drive" class="btn-action btn-drive">Til Disk</button>
-        <button type="button" id="btn-share" class="btn-action btn-secondary">Del</button>
+      <div class="action-row" role="group" aria-label="Del, kopier og tøm">
+        <button type="button" id="btn-share" class="btn-action btn-primary">Del</button>
         <button type="button" id="btn-copy" class="btn-action btn-secondary">Kopier</button>
         <button type="button" id="btn-clear" class="btn-action btn-danger-outline">Tøm</button>
       </div>
 
       <details class="privacy-hint">
-        <summary>Personvern: Personnavn deles til Teams/OneDrive, ikke Disk/Keep</summary>
-        <p>Inneholder feltnotatet personnavn eller andre personopplysninger, del det til Teams eller OneDrive i stedet for privat Google Disk eller Keep.</p>
+        <summary>Personvern: Del notater med personnavn til Teams/OneDrive</summary>
+        <p>Notater uten personnavn kan deles manuelt til f.eks. Google Keep. Inneholder feltnotatet personnavn eller andre personopplysninger, del det til Teams eller OneDrive.</p>
       </details>
     </section>
   </div>
@@ -109,59 +97,6 @@
       <button type="button" id="btn-clear-cancel" class="btn-dialog btn-dialog-cancel">Avbryt</button>
       <button type="button" id="btn-clear-confirm" class="btn-dialog btn-dialog-confirm">Tøm notat</button>
     </div>
-  </dialog>
-
-  <dialog id="settings-dialog" class="confirm-dialog settings-dialog" aria-labelledby="settings-dialog-title">
-    <h2 id="settings-dialog-title" class="dialog-title">Google Disk-oppsett (jobb &gt; diktator)</h2>
-    <p id="settings-notice" class="dialog-notice" role="status" aria-live="polite" hidden></p>
-    <form id="settings-form" class="settings-form" novalidate>
-      <div class="form-field">
-        <label for="settings-url-input" class="form-label">Apps Script Web App-URL</label>
-        <input
-          id="settings-url-input"
-          class="form-input"
-          type="url"
-          inputmode="url"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-          placeholder="https://script.google.com/macros/s/.../exec"
-        >
-      </div>
-
-      <div class="form-field">
-        <label for="settings-token-input" class="form-label">Hemmelig nøkkel (token)</label>
-        <div class="input-with-toggle">
-          <input
-            id="settings-token-input"
-            class="form-input"
-            type="password"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder="Samme nøkkel som i Apps Script"
-          >
-          <button
-            type="button"
-            id="btn-toggle-token"
-            class="btn-toggle-token"
-            aria-label="Vis nøkkel"
-            aria-pressed="false"
-          >Vis</button>
-        </div>
-      </div>
-
-      <p class="settings-helper">
-        Innstillingene lagres kun lokalt på denne telefonen (<code>localStorage</code>). Inneholder notatet personnavn, del det til Teams i stedet for Google Disk.
-      </p>
-
-      <div class="dialog-actions settings-dialog-actions">
-        <button type="button" id="btn-settings-close" class="btn-dialog btn-dialog-cancel">Lukk</button>
-        <button type="submit" id="btn-settings-save" class="btn-dialog btn-dialog-primary">Lagre innstillinger</button>
-      </div>
-    </form>
   </dialog>
 </body>
 </html>

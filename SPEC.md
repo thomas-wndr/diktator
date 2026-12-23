@@ -1,12 +1,12 @@
-# Diktator v1.1 – Technical & UX Specification
+# Diktator v1.2 – Technical & UX Specification
 
 ## 1. Overview
-**Diktator** is a zero-dependency, offline-capable Progressive Web App (PWA) for Android Chrome tailored to field land surveying in Norway. It captures Norwegian speech (`nb-NO`) using the browser Web Speech API, maintains an editable draft persisted locally in `localStorage`, and exports plain text either via one-tap upload to a personal Google Drive folder (`jobb > diktator`) through a user-configured Google Apps Script Web App, or via Android's Web Share API (Google Keep, or Teams/OneDrive for notes containing personal data) and clipboard.
+**Diktator** is a zero-dependency, offline-capable Progressive Web App (PWA) for Android Chrome tailored to field land surveying in Norway. It captures Norwegian speech (`nb-NO`) using the browser Web Speech API, maintains an editable draft persisted locally in `localStorage`, and exports plain text manually via Android's native Web Share API (e.g., Google Keep for notes without personal data, or Teams/OneDrive for notes containing personal names) and clipboard copy.
 
 ### Constraints
 - **Zero Build Pipeline:** Vanilla HTML5, CSS3, and ES6+ JavaScript (`index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, `sw.js`, `icon.svg`).
 - **GitHub Pages Compatible:** All asset, manifest, and service worker paths use relative `./` references so the app functions at both domain root and repository subpath URLs over HTTPS.
-- **No Hardcoded Secrets or Backend:** All draft notes and Google Apps Script configuration stay exclusively in browser `localStorage`. Never commit Web App URLs, tokens, or personal data to tracked files.
+- **100% Client-Side (No External Integrations):** No Google Apps Script, no Google Drive upload, no Settings modal, and no external API calls. All draft notes stay exclusively in browser `localStorage`.
 - **Language Policy:** Code, comments, and `SPEC.md` are written in English. All user-facing UI labels, status strings, dialogs, toasts, and `CHANGELOG.md` are written in Norwegian (bokmål).
 
 ---
@@ -30,7 +30,7 @@ Designed for single-handed outdoor use in bright sunlight on Android phones (ref
 
 1. **Top Bar (compact single row, `--surface-subtle` tint):**
    - Optional `Gbnr` input (`placeholder="Gbnr (f.eks. 9/7)"`) for cadastral parcel reference.
-   - Live status badge with colored indicator dot (`"Klar"`, `"Lytter…"`, `"Feil"`, `"Ikke støttet"`), live word counter (`"<N> ord"`), and a compact Settings gear button (`aria-label="Innstillinger"`).
+   - Live status badge with colored indicator dot (`"Klar"`, `"Lytter…"`, `"Feil"`, `"Ikke støttet"`) and live word counter (`"<N> ord"`).
 2. **Main Text Card (`flex: 1`, `--surface-card`):**
    - Editable `<textarea>` (`19px` font size, `1.5` line height, internal scrolling, auto-scroll to bottom on speech append, placeholder `"Trykk på START DIKTERING for å begynne…"`).
    - Docked **interim preview strip** (`--surface-subtle`) at the bottom of the card showing uncommitted live speech (`interimResults`) in muted italic text, strictly separated from committed text.
@@ -43,13 +43,12 @@ Designed for single-handed outdoor use in bright sunlight on Android phones (ref
      - Idle: muted sage (`#3D6B52`), `"START DIKTERING"`, microphone SVG icon.
      - Active: muted terracotta (`#A94438`) with subtle pulsing border animation, `"STOPP"`, stop SVG icon.
      - Haptic feedback via `navigator.vibrate(40)` on start and `navigator.vibrate([30, 40, 30])` on stop when supported.
-   - Action row (4 buttons in a `1.25fr 0.85fr 1fr 0.85fr` grid, `min-height: 52px`):
-     - `"Til Disk"` (fjord blue `#3B627E`): One-tap save to Google Drive via configured Apps Script Web App URL; opens Settings modal if unconfigured.
-     - `"Del"` (secondary sand `#EAE2D3`): Web Share API (`navigator.share({ title, text })`) with clipboard fallback.
+   - Action row (3 equal buttons in `repeat(3, 1fr)` grid with `8px` gap, `min-height: 52px`):
+     - `"Del"` (primary muted fjord blue `#3B627E`, light text `#FAF7F2`): Web Share API (`navigator.share({ title, text })`) with clipboard fallback.
      - `"Kopier"` (secondary sand `#EAE2D3`): Copies formatted note to clipboard with `"Kopiert!"` toast.
      - `"Tøm"` (subtle muted terracotta text/border on sand surface): Opens an accessible confirmation `<dialog>` (`"Vil du tømme hele notatet?"`) before clearing text and undo history, with an optional toggle to also clear `Gbnr`.
 5. **Privacy Hint (unobtrusive collapsible footer):**
-   - One-line `<details>` reminder that notes containing personal names must be shared to Teams/OneDrive rather than private Google Drive or Keep.
+   - One-line `<details>` reminder for manual sharing: notes without personal names can be shared to Google Keep, while notes containing personal names must be shared to Teams or OneDrive.
 
 ---
 
@@ -60,7 +59,6 @@ All runtime state lives in a single module-scoped state object inside `app.js`:
 | :--- | :--- | :--- |
 | `isDictating` | `boolean` | User intent flag. Remains `true` across automatic recognition restarts until the user taps `"STOPP"` or a fatal error occurs. |
 | `isRecognitionActive` | `boolean` | Tracks whether a `SpeechRecognition` instance is currently running between `onstart` and `onend`. |
-| `isSavingToDrive` | `boolean` | Prevents duplicate concurrent Google Drive POST requests while a save is in flight. |
 | `status` | `'ready' \| 'listening' \| 'error' \| 'unsupported'` | Drives the top status badge dot and Norwegian label. |
 | `undoStack` | `Array<{ prevText: string, afterText: string, addedChunk: string }>` | Stack of committed speech phrases (capped at 25). Popped one step per `"Angre siste"` press. |
 | `processedFinalIndices` | `Set<number>` | Tracks finalized `event.results` indices already committed in the active recognition session. |
@@ -109,7 +107,6 @@ Android Chrome frequently re-emits finalized results with overlapping `resultInd
 ---
 
 ## 7. `localStorage` Schema
-Two isolated JSON keys ensure clearing drafts never erases Drive configuration:
 
 ### Draft State (`diktator_v1_state`)
 ```json
@@ -121,40 +118,12 @@ Two isolated JSON keys ensure clearing drafts never erases Drive configuration:
 }
 ```
 
-### Google Drive Settings (`diktator_v1_drive_settings`)
-```json
-{
-  "version": 1,
-  "webAppUrl": "https://script.google.com/macros/s/<deployment-id>/exec",
-  "token": "<user-secret-token>",
-  "updatedAt": "2026-12-24T00:15:00.000Z"
-}
-```
-
 - All `localStorage` reads/writes are wrapped in `try/catch` so restricted browsing modes never throw unhandled exceptions.
-- Clearing both URL and token in the Settings modal removes `diktator_v1_drive_settings`.
+- On startup, `init()` safely calls `localStorage.removeItem('diktator_v1_drive_settings')` inside a `try/catch` to purge any legacy Google Drive URL/token stored by v1.1 without touching `diktator_v1_state`.
 
 ---
 
-## 8. Google Drive Apps Script Protocol (`"Til Disk"`)
-To save notes directly into the user's `jobb > diktator` Drive folder without triggering CORS preflight (`OPTIONS`) failures on Google Apps Script Web Apps:
-
-- **Pre-checks:**
-  1. If `webAppUrl` is missing, open the Settings modal (`"Google Disk-oppsett (jobb > diktator)"`) and display `"Legg inn Apps Script-lenke først"`.
-  2. If the note `<textarea>` is empty after trimming, display toast `"Ingenting å lagre ennå"`.
-- **Request:**
-  - `method: 'POST'`
-  - `redirect: 'follow'`
-  - `headers: { 'Content-Type': 'text/plain;charset=utf-8' }` (CORS simple request)
-  - `body: JSON.stringify({ token, gbnr, text })`
-- **UI During Request:** Button disabled with label `"Lagrer…"` and `aria-busy="true"`.
-- **Expected JSON Response:**
-  - Success: `{ "ok": true, "filename": "2026-12-24_gbnr-9-7.txt" }` -> triggers `navigator.vibrate(30)` (if supported) and toast `"Lagret i jobb/diktator: <filename>"`.
-  - Error: `{ "ok": false, "error": "<reason>" }` or non-2xx / network / parse error -> displays `"Kunne ikke lagre til Disk: <reason>"` and preserves the note intact.
-
----
-
-## 9. Share & Clipboard Format (`"Del"` / `"Kopier"`)
+## 8. Share & Clipboard Format (`"Del"` / `"Kopier"`)
 Both `"Del"` and `"Kopier"` generate the same plain-text payload:
 
 - **Share `title`:**
@@ -175,6 +144,7 @@ Both `"Del"` and `"Kopier"` generate the same plain-text payload:
 
 ---
 
-## 10. Offline PWA Architecture
+## 9. Offline PWA Architecture
 - `manifest.webmanifest`: Declares standalone portrait PWA with `./` `start_url` and `scope`, `#F4EFE6` background/theme color, and `./icon.svg`.
-- `sw.js`: Pre-caches `./`, `./index.html`, `./styles.css`, `./app.js`, `./manifest.webmanifest`, and `./icon.svg` under `diktator-shell-v1.1.0`. Calls `self.skipWaiting()` during `install` and deletes older caches plus calls `self.clients.claim()` during `activate` so installed Android PWAs update automatically. Cross-origin and non-`GET` requests (such as Google Apps Script `POST` saves) bypass the Service Worker directly.
+- `sw.js`: Pre-caches `./`, `./index.html`, `./styles.css`, `./app.js`, `./manifest.webmanifest`, and `./icon.svg` under `diktator-shell-v1.2.0`. Calls `self.skipWaiting()` during `install` and deletes older caches plus calls `self.clients.claim()` during `activate`.
+- **Network-First Strategy:** Same-origin `GET` requests attempt `fetch(event.request)` first, updating `diktator-shell-v1.2.0` on valid `200` responses so mobile PWAs pick up updates reliably when online. When offline or on network failure, requests fall back to `caches.match(event.request)` (or `./index.html` for navigation requests). Cross-origin and non-`GET` requests bypass the Service Worker.

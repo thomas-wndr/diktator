@@ -2,6 +2,17 @@
 
 Alle vesentlige endringer i prosjektet dokumenteres i denne filen.
 
+## [1.2.0] – 2026-12-24
+
+### Fjernet
+- **Google Disk-integrasjon og innstillinger:** Fjernet knappen `Til Disk`, tannhjulknappen i toppfeltet, innstillingsdialogen og all Apps Script-kode. Eventuelle tidligere lagrede Disk-innstillinger (`diktator_v1_drive_settings`) slettes automatisk ved oppstart uten å røre lagret kladd.
+
+### Endret
+- **Forenklet 3-knapps handlingsrad:** Gjenopprettet jevn 3-kolonners bunnrad med `Del` i dus fjordblå (`#3B627E`), `Kopier` i sekundær sandfarge og `Tøm` med dempet terrakottakant, samtidig som hele den duse varme sandpaletten (60-30-10) er beholdt.
+- **Oppdatert personvernhint:** Presisert at notater uten personnavn kan deles manuelt (f.eks. Google Keep), mens notater med personnavn deles til Teams eller OneDrive.
+- **Nettverk-først i Service Worker (`diktator-shell-v1.2.0`):** Endret samme-opphav `GET`-håndtering til nettverk-først med hurtigbuffer som reserve ved manglende dekning, slik at installerte mobil-PWA-er oppdateres mer pålitelig.
+- **Dokumentasjon:** Oppdatert `SPEC.md` til v1.2 uten Google Disk/innstillinger og med nettverk-først hurtigbufferstrategi.
+
 ## [1.1.0] – 2026-12-24
 
 ### Endret

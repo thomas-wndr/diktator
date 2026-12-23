@@ -1,6 +1,6 @@
-/* Service Worker for Diktator PWA – caches static app shell for offline field use */
+/* Service Worker for Diktator PWA – network-first shell caching for reliable mobile updates */
 
-const CACHE_NAME = 'diktator-shell-v1.1.0';
+const CACHE_NAME = 'diktator-shell-v1.2.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -47,26 +47,28 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const networkFetch = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return networkResponse;
-        })
-        .catch(() => {
+    fetch(request)
+      .then((networkResponse) => {
+        if (
+          networkResponse &&
+          networkResponse.status === 200 &&
+          networkResponse.type === 'basic'
+        ) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return networkResponse;
+      })
+      .catch(() =>
+        caches.match(request).then((cachedResponse) => {
           if (cachedResponse) {
             return cachedResponse;
           }
           if (request.mode === 'navigate') {
             return caches.match('./index.html');
           }
-          return undefined;
-        });
-
-      return cachedResponse || networkFetch;
-    })
+          return Response.error();
+        })
+      )
   );
 });

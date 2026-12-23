@@ -102,7 +102,7 @@ body {
 .gbnr-field {
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 170px;
+  max-width: 190px;
 }
 
 .gbnr-input {
@@ -205,39 +205,6 @@ body {
   font-variant-numeric: tabular-nums;
   min-width: 38px;
   text-align: right;
-}
-
-.btn-icon-settings {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid var(--border-sand);
-  border-radius: 9px;
-  background-color: var(--surface-card);
-  color: var(--ink-muted);
-  cursor: pointer;
-  touch-action: manipulation;
-  flex-shrink: 0;
-  transition: background-color 100ms ease, color 100ms ease, transform 80ms ease;
-}
-
-.btn-icon-settings svg {
-  width: 19px;
-  height: 19px;
-}
-
-.btn-icon-settings:hover {
-  color: var(--ink-primary);
-  background-color: var(--bg-sand);
-}
-
-.btn-icon-settings:active {
-  color: var(--ink-primary);
-  background-color: var(--surface-subtle-active);
-  transform: scale(0.96);
 }
 
 /* 2. Main text area & docked interim strip */
@@ -427,16 +394,16 @@ body {
 
 .action-row {
   display: grid;
-  grid-template-columns: 1.25fr 0.85fr 1fr 0.85fr;
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .btn-action {
   min-height: 52px;
-  padding: 0 6px;
+  padding: 0 10px;
   border-radius: var(--radius-md);
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
@@ -450,23 +417,18 @@ body {
   transform: scale(0.98);
 }
 
-.btn-drive {
+.btn-primary {
   background-color: var(--accent-fjord);
   color: var(--btn-text-light);
   border: 1.5px solid var(--accent-fjord-hover);
 }
 
-.btn-drive:hover:not(:disabled) {
+.btn-primary:hover {
   background-color: var(--accent-fjord-hover);
 }
 
-.btn-drive:active:not(:disabled) {
+.btn-primary:active {
   background-color: var(--accent-fjord-hover);
-}
-
-.btn-drive:disabled {
-  opacity: 0.72;
-  cursor: wait;
 }
 
 .btn-secondary {
@@ -553,7 +515,7 @@ body {
   pointer-events: none;
 }
 
-/* Native dialogs (clear confirmation & Drive settings) */
+/* Native dialog (clear confirmation) */
 .confirm-dialog {
   width: min(350px, calc(100vw - 28px));
   padding: 20px;
@@ -562,10 +524,6 @@ body {
   background-color: var(--surface-card);
   color: var(--ink-primary);
   box-shadow: 0 18px 40px rgba(44, 41, 37, 0.28);
-}
-
-.settings-dialog {
-  width: min(366px, calc(100vw - 24px));
 }
 
 .confirm-dialog::backdrop {
@@ -587,18 +545,6 @@ body {
   color: var(--ink-muted);
 }
 
-.dialog-notice {
-  margin: 0 0 12px 0;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background-color: var(--ochre-soft);
-  border: 1px solid var(--ochre-border);
-  color: var(--ochre-ink);
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
 .dialog-option {
   display: flex;
   align-items: center;
@@ -616,105 +562,10 @@ body {
   accent-color: var(--accent-fjord);
 }
 
-.settings-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.form-label {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.form-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  font-family: inherit;
-  font-size: 14.5px;
-  color: var(--ink-primary);
-  background-color: var(--bg-sand);
-  border: 1.5px solid var(--border-sand);
-  border-radius: 10px;
-  outline: none;
-}
-
-.form-input::placeholder {
-  color: var(--ink-muted);
-  font-size: 13.5px;
-}
-
-.form-input:focus {
-  border-color: var(--accent-fjord);
-  background-color: var(--surface-card);
-  box-shadow: 0 0 0 3px rgba(59, 98, 126, 0.16);
-}
-
-.input-with-toggle {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-}
-
-.input-with-toggle .form-input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.btn-toggle-token {
-  flex: 0 0 auto;
-  min-width: 58px;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-sand);
-  background-color: var(--surface-subtle);
-  color: var(--ink-primary);
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.btn-toggle-token:hover,
-.btn-toggle-token:active {
-  background-color: var(--surface-subtle-active);
-}
-
-.settings-helper {
-  margin: 0;
-  padding: 9px 10px;
-  border-radius: 10px;
-  background-color: var(--bg-sand);
-  border: 1px solid var(--border-sand);
-  color: var(--ink-muted);
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-
-.settings-helper code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  color: var(--ink-primary);
-}
-
 .dialog-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-}
-
-.settings-dialog-actions {
-  grid-template-columns: 0.72fr 1.28fr;
-  margin-top: 2px;
 }
 
 .btn-dialog {
@@ -749,17 +600,6 @@ body {
 .btn-dialog-confirm:hover,
 .btn-dialog-confirm:active {
   background-color: var(--accent-terracotta-hover);
-}
-
-.btn-dialog-primary {
-  background-color: var(--accent-fjord);
-  color: var(--btn-text-light);
-  border: 1.5px solid var(--accent-fjord-hover);
-}
-
-.btn-dialog-primary:hover,
-.btn-dialog-primary:active {
-  background-color: var(--accent-fjord-hover);
 }
 
 /* Focus visibility */
