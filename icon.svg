@@ -1,15 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Diktator ikon">
-  <rect width="512" height="512" rx="108" fill="#3D6B52"/>
-  <rect x="32" y="32" width="448" height="448" rx="84" fill="none" stroke="#F4EFE6" stroke-opacity="0.28" stroke-width="10"/>
+  <defs>
+    <linearGradient id="spruce-chassis" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#396D58"/>
+      <stop offset="100%" stop-color="#28503F"/>
+    </linearGradient>
+  </defs>
+  <!-- Tactile Nordic spruce housing -->
+  <rect width="512" height="512" rx="112" fill="url(#spruce-chassis)"/>
+  <!-- Subtle inset instrument bevel -->
+  <rect x="30" y="30" width="452" height="452" rx="86" fill="none" stroke="#F2ECE1" stroke-opacity="0.22" stroke-width="6"/>
+  <!-- Braun-inspired terracotta indicator dot -->
+  <circle cx="404" cy="108" r="18" fill="#C45646"/>
+  <circle cx="404" cy="108" r="18" fill="none" stroke="#F2ECE1" stroke-opacity="0.35" stroke-width="4"/>
   <!-- Microphone capsule -->
-  <rect x="196" y="104" width="120" height="196" rx="60" fill="#F4EFE6"/>
-  <!-- Acoustic grille accents -->
-  <line x1="226" y1="164" x2="286" y2="164" stroke="#3D6B52" stroke-width="14" stroke-linecap="round"/>
-  <line x1="226" y1="202" x2="286" y2="202" stroke="#3D6B52" stroke-width="14" stroke-linecap="round"/>
-  <line x1="226" y1="240" x2="286" y2="240" stroke="#3D6B52" stroke-width="14" stroke-linecap="round"/>
+  <rect x="198" y="108" width="116" height="190" rx="58" fill="#F6F1E7"/>
+  <!-- Precision acoustic slots -->
+  <line x1="228" y1="164" x2="284" y2="164" stroke="#2F5D4A" stroke-width="13" stroke-linecap="round"/>
+  <line x1="228" y1="202" x2="284" y2="202" stroke="#2F5D4A" stroke-width="13" stroke-linecap="round"/>
+  <line x1="228" y1="240" x2="284" y2="240" stroke="#2F5D4A" stroke-width="13" stroke-linecap="round"/>
   <!-- Microphone cradle -->
-  <path d="M148 252v14c0 59.6 48.4 108 108 108s108-48.4 108-108v-14" fill="none" stroke="#F4EFE6" stroke-width="26" stroke-linecap="round"/>
+  <path d="M150 250v14c0 58.5 47.5 106 106 106s106-47.5 106-106v-14" fill="none" stroke="#F6F1E7" stroke-width="24" stroke-linecap="round"/>
   <!-- Stand & base -->
-  <line x1="256" y1="374" x2="256" y2="424" stroke="#F4EFE6" stroke-width="26" stroke-linecap="round"/>
-  <line x1="196" y1="424" x2="316" y2="424" stroke="#F4EFE6" stroke-width="26" stroke-linecap="round"/>
+  <line x1="256" y1="370" x2="256" y2="418" stroke="#F6F1E7" stroke-width="24" stroke-linecap="round"/>
+  <line x1="198" y1="418" x2="314" y2="418" stroke="#F6F1E7" stroke-width="24" stroke-linecap="round"/>
 </svg>

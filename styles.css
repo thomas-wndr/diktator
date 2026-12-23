@@ -1,39 +1,74 @@
-/* Muted warm-sand daylight theme (60-30-10 + Solarized selective contrast) for Diktator PWA */
+/*
+ * Diktator v1.3.0 – Tactile Nordic Field Instrument
+ * Warm light-sand daylight palette, Braun/Rams precision, analog field-notebook calm.
+ */
 
 :root {
-  /* 60% dominant warm-sand surfaces */
-  --bg-sand: #F4EFE6;
-  --surface-card: #FAF7F2;
+  /* Warm light-sand canvas & archival paper surfaces */
+  --bg-sand: #F2ECE1;
+  --bg-sand-deep: #EAE2D3;
+  --surface-paper: #FBF8F3;
+  --surface-instrument: #EAE3D5;
+  --surface-key: #F6F1E7;
+  --surface-key-active: #E6DEC9;
 
-  /* 30% structural neutrals & ink */
-  --surface-subtle: #EAE2D3;
-  --surface-subtle-active: #DFD5C2;
-  --border-sand: #D6CCB8;
-  --ink-primary: #2C2925;
-  --ink-muted: #5E584F;
+  /* Refined low-contrast hairlines & bevel edges */
+  --hairline: rgba(44, 38, 30, 0.11);
+  --hairline-strong: rgba(44, 38, 30, 0.18);
+  --highlight-top: rgba(255, 255, 255, 0.82);
 
-  /* 10% semantic muted accents */
-  --accent-sage: #3D6B52;
-  --accent-sage-hover: #315843;
-  --accent-terracotta: #A94438;
-  --accent-terracotta-hover: #8E372D;
-  --accent-fjord: #3B627E;
-  --accent-fjord-hover: #2F5068;
-  --btn-text-light: #FAF7F2;
+  /* Deep warm charcoal ink (WCAG AA/AAA outdoor contrast) */
+  --ink-primary: #24211D;
+  --ink-secondary: #4D473E;
+  --ink-muted: #6C655A;
+  --ink-subtle: #8A8173;
+  --ink-on-accent: #FAF7F1;
 
-  /* Soft semantic status tints harmonized with warm sand */
-  --sage-soft: #E3ECE6;
-  --sage-border: #B8CEBF;
-  --terracotta-soft: #F2E2DE;
-  --terracotta-border: #D29E95;
-  --ochre-soft: #F3E8D2;
-  --ochre-border: #D8BE8C;
-  --ochre-ink: #7B531B;
-  --ochre-dot: #B07827;
+  /* Muted Nordic semantic accents */
+  --spruce: #2F5D4A;
+  --spruce-hi: #396D58;
+  --spruce-lo: #244A3B;
+  --spruce-bevel: #1D3B2F;
+  --spruce-soft: #E1ECE6;
+  --spruce-border: rgba(47, 93, 74, 0.24);
 
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --terracotta: #A84234;
+  --terracotta-hi: #B94E3F;
+  --terracotta-lo: #8E3529;
+  --terracotta-bevel: #74291F;
+  --terracotta-soft: #F3E2DD;
+  --terracotta-tint: #F8EFEA;
+  --terracotta-border: rgba(168, 66, 52, 0.30);
+
+  --fjord: #355C76;
+  --fjord-hi: #3F6B88;
+  --fjord-lo: #294A60;
+  --fjord-bevel: #1F394B;
+
+  --ochre-soft: #F4E8D0;
+  --ochre-border: rgba(154, 104, 32, 0.32);
+  --ochre-ink: #7A5016;
+  --ochre-led: #B87B22;
+
+  /* Shadows */
+  --shadow-paper:
+    inset 0 1px 0 var(--highlight-top),
+    0 1px 2px rgba(36, 33, 29, 0.05),
+    0 10px 26px -14px rgba(36, 33, 29, 0.14);
+  --shadow-key:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 1px 0 rgba(36, 33, 29, 0.08),
+    0 2px 5px -2px rgba(36, 33, 29, 0.10);
+  --shadow-instrument:
+    inset 0 1px 2px rgba(36, 33, 29, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.65);
+
+  /* Radii & Typography */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Roboto Mono", monospace;
 }
 
 *,
@@ -54,6 +89,7 @@ body {
   height: 100dvh;
   overflow: hidden;
   background-color: var(--bg-sand);
+  background-image: linear-gradient(180deg, #F5F0E6 0%, #EFE8DB 100%);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -75,153 +111,254 @@ body {
 .app-shell {
   height: 100%;
   height: 100dvh;
-  max-width: 640px;
+  max-width: 600px;
   width: 100%;
   margin: 0 auto;
-  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)) 12px;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)) 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 11px;
   overflow: hidden;
 }
 
-/* 1. Top bar */
+/* ---------------------------------------------------------------------------
+ * 1. Top Instrument Bar
+ * ------------------------------------------------------------------------- */
 .top-bar {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   min-height: 48px;
-  padding: 5px 6px;
-  background-color: var(--surface-subtle);
-  border: 1.5px solid var(--border-sand);
+  padding: 5px 6px 5px 6px;
+  background-color: var(--surface-instrument);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-instrument);
 }
 
 .gbnr-field {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 190px;
+  flex: 1 1 0;
+  min-width: 96px;
+  max-width: 158px;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 8px 0 9px;
+  gap: 6px;
+  background-color: var(--surface-paper);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 1px 2px rgba(36, 33, 29, 0.05);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.gbnr-field:focus-within {
+  border-color: var(--fjord);
+  box-shadow: 0 0 0 3px rgba(53, 92, 118, 0.16);
+}
+
+.gbnr-label {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  user-select: none;
 }
 
 .gbnr-input {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
-  height: 38px;
-  padding: 4px 9px;
-  font-family: inherit;
-  font-size: 15px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--ink-primary);
-  background-color: var(--surface-card);
-  border: 1.5px solid var(--border-sand);
-  border-radius: 9px;
   outline: none;
 }
 
 .gbnr-input::placeholder {
-  color: var(--ink-muted);
+  color: var(--ink-subtle);
   font-weight: 500;
-  font-size: 13.5px;
 }
 
-.gbnr-input:focus {
-  border-color: var(--accent-fjord);
-  box-shadow: 0 0 0 3px rgba(59, 98, 126, 0.18);
-}
-
-.status-cluster {
+.instrument-cluster {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   white-space: nowrap;
 }
 
 .status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 9px;
+  gap: 5.5px;
+  height: 30px;
+  padding: 0 9px 0 8px;
   border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 700;
-  border: 1.5px solid transparent;
-  line-height: 1.1;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
-.status-dot {
-  width: 8px;
-  height: 8px;
+.status-led {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .status-ready {
-  background-color: var(--sage-soft);
-  color: var(--accent-sage-hover);
-  border-color: var(--sage-border);
+  background-color: var(--spruce-soft);
+  border-color: var(--spruce-border);
+  color: var(--spruce-lo);
 }
 
-.status-ready .status-dot {
-  background-color: var(--accent-sage);
+.status-ready .status-led {
+  background-color: var(--spruce);
+  box-shadow: 0 0 0 2px rgba(47, 93, 74, 0.16);
 }
 
 .status-listening {
   background-color: var(--terracotta-soft);
-  color: var(--accent-terracotta-hover);
   border-color: var(--terracotta-border);
+  color: var(--terracotta-lo);
 }
 
-.status-listening .status-dot {
-  background-color: var(--accent-terracotta);
-  animation: dot-blink 1.1s ease-in-out infinite;
+.status-listening .status-led {
+  background-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgba(168, 66, 52, 0.22);
+  animation: led-pulse 1.3s ease-in-out infinite;
 }
 
 .status-error {
   background-color: var(--ochre-soft);
-  color: var(--ochre-ink);
   border-color: var(--ochre-border);
+  color: var(--ochre-ink);
 }
 
-.status-error .status-dot {
-  background-color: var(--ochre-dot);
+.status-error .status-led {
+  background-color: var(--ochre-led);
 }
 
 .status-unsupported {
   background-color: var(--bg-sand);
+  border-color: var(--hairline-strong);
   color: var(--ink-muted);
-  border-color: var(--border-sand);
 }
 
-.status-unsupported .status-dot {
-  background-color: var(--ink-muted);
+.status-unsupported .status-led {
+  background-color: var(--ink-subtle);
 }
 
 .word-count {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink-muted);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  min-width: 38px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  min-width: 42px;
   text-align: right;
+  padding-right: 1px;
 }
 
-/* 2. Main text area & docked interim strip */
+.btn-sound {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background-color: var(--surface-key);
+  color: var(--ink-secondary);
+  box-shadow: var(--shadow-key);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 110ms ease, color 110ms ease, transform 80ms ease, border-color 110ms ease;
+}
+
+.btn-sound:hover {
+  background-color: var(--surface-paper);
+  color: var(--ink-primary);
+}
+
+.btn-sound:active {
+  transform: translateY(1px);
+  background-color: var(--surface-key-active);
+  box-shadow: inset 0 1px 2px rgba(36, 33, 29, 0.12);
+}
+
+.btn-sound.is-muted {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--ink-subtle);
+  box-shadow: none;
+}
+
+.btn-sound.is-muted:hover {
+  background-color: rgba(36, 33, 29, 0.05);
+  color: var(--ink-muted);
+}
+
+.icon-sound {
+  width: 17px;
+  height: 17px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. Paper Writing Sheet & Paired Quick-Action Pills
+ * ------------------------------------------------------------------------- */
+.sheet-deck {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .editor-card {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background-color: var(--surface-card);
-  border: 1.5px solid var(--border-sand);
+  background-color: var(--surface-paper);
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-paper);
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(44, 41, 37, 0.05);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .editor-card:focus-within {
-  border-color: var(--accent-fjord);
+  border-color: rgba(53, 92, 118, 0.45);
+  box-shadow:
+    inset 0 1px 0 var(--highlight-top),
+    0 0 0 3px rgba(53, 92, 118, 0.10),
+    0 10px 26px -14px rgba(36, 33, 29, 0.14);
+}
+
+.app-shell.is-dictating .editor-card {
+  border-color: rgba(168, 66, 52, 0.36);
+  box-shadow:
+    inset 0 1px 0 var(--highlight-top),
+    0 0 0 3px rgba(168, 66, 52, 0.08),
+    0 12px 28px -14px rgba(168, 66, 52, 0.16);
 }
 
 .note-textarea {
@@ -229,12 +366,13 @@ body {
   min-height: 0;
   width: 100%;
   border: 0;
-  padding: 14px 14px 10px 14px;
+  padding: 18px 18px 12px 18px;
   font-family: inherit;
-  font-size: 19px;
-  line-height: 1.5;
+  font-size: 18.5px;
+  line-height: 1.56;
+  letter-spacing: -0.005em;
   color: var(--ink-primary);
-  background-color: var(--surface-card);
+  background-color: transparent;
   resize: none;
   outline: none;
   overflow-y: auto;
@@ -242,111 +380,184 @@ body {
 }
 
 .note-textarea::placeholder {
-  color: var(--ink-muted);
+  color: var(--ink-subtle);
 }
 
+/* Calm bottom interim-transcript strip (stable height, zero layout shift) */
 .interim-strip {
   flex: 0 0 auto;
   min-height: 38px;
-  max-height: 76px;
-  padding: 7px 14px;
-  border-top: 1.5px solid var(--border-sand);
-  background-color: var(--surface-subtle);
+  max-height: 68px;
+  padding: 8px 16px;
+  border-top: 1px solid rgba(44, 38, 30, 0.05);
+  background-color: rgba(234, 227, 213, 0.14);
   display: flex;
   align-items: center;
+  gap: 8px;
   overflow-y: auto;
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+.app-shell.is-dictating .interim-strip {
+  background-color: var(--terracotta-tint);
+  border-top-color: rgba(168, 66, 52, 0.18);
+}
+
+.interim-indicator {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--ink-subtle);
+  opacity: 0.22;
+  transition: background-color 180ms ease, opacity 180ms ease, transform 180ms ease;
+}
+
+.app-shell.is-dictating .interim-indicator {
+  background-color: var(--terracotta);
+  opacity: 0.92;
+  transform: scale(1.15);
+  animation: led-pulse 1.3s ease-in-out infinite;
 }
 
 .interim-text {
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.35;
   font-style: italic;
   color: var(--ink-primary);
   word-break: break-word;
+  transition: opacity 180ms ease, color 180ms ease;
 }
 
 .interim-text.is-placeholder {
-  color: var(--ink-muted);
-  font-size: 14px;
+  color: var(--ink-subtle);
+  font-size: 12.5px;
+  opacity: 0.54;
+}
+
+.app-shell.is-dictating .interim-text.is-placeholder {
+  color: var(--terracotta-lo);
+  opacity: 0.85;
 }
 
 .interim-text.is-error {
-  color: var(--accent-terracotta-hover);
+  color: var(--terracotta-lo);
   font-style: normal;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
+  opacity: 1;
 }
 
-/* 3 & 4. Quick actions + Bottom thumb zone */
-.thumb-zone {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
+/* Tactile Quick-Action Pill Row */
 .quick-row {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .btn-quick {
-  height: 44px;
-  padding: 0 8px;
-  border: 1.5px solid var(--border-sand);
-  border-radius: 10px;
-  background-color: var(--surface-subtle);
-  color: var(--ink-primary);
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background-color: var(--surface-key);
+  color: var(--ink-secondary);
+  box-shadow: var(--shadow-key);
   font-family: inherit;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: background-color 100ms ease, transform 80ms ease;
+  transition: background-color 110ms ease, color 110ms ease, transform 75ms ease, box-shadow 75ms ease, opacity 120ms ease;
+}
+
+.btn-quick-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.78;
 }
 
 .btn-quick:hover:not(:disabled) {
-  background-color: var(--surface-subtle-active);
+  background-color: var(--surface-paper);
+  color: var(--ink-primary);
 }
 
 .btn-quick:active:not(:disabled) {
-  background-color: var(--surface-subtle-active);
-  transform: scale(0.98);
+  background-color: var(--surface-key-active);
+  color: var(--ink-primary);
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(36, 33, 29, 0.12);
 }
 
 .btn-quick:disabled {
-  opacity: 0.48;
+  opacity: 0.42;
+  box-shadow: none;
+  background-color: rgba(234, 227, 213, 0.55);
   cursor: not-allowed;
 }
 
+/* ---------------------------------------------------------------------------
+ * 3. Bottom Thumb Zone – Hardware Dictation Switch & 3-Button Bar
+ * ------------------------------------------------------------------------- */
+.thumb-zone {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 2px;
+}
+
 .btn-dictate {
+  position: relative;
   width: 100%;
   min-height: 92px;
-  padding: 14px 18px;
+  padding: 16px 22px;
   border-radius: var(--radius-lg);
-  border: 2.5px solid transparent;
-  color: var(--btn-text-light);
+  border: 1px solid transparent;
+  color: var(--ink-on-accent);
   font-family: inherit;
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: 0.055em;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms ease, transform 80ms ease, box-shadow 150ms ease;
+  user-select: none;
+  transition: background 140ms ease, transform 75ms ease, box-shadow 110ms ease;
+}
+
+.btn-dictate-glyph {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(250, 247, 241, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
 }
 
 .btn-dictate-icon {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.btn-dictate-label {
+  line-height: 1.1;
 }
 
 .btn-dictate.is-idle #icon-stop,
@@ -354,117 +565,204 @@ body {
   display: none;
 }
 
+/* Subtle 3-bar voice activity animation while listening */
+.voice-bars {
+  display: none;
+  align-items: center;
+  gap: 3.5px;
+  height: 20px;
+  margin-left: 2px;
+}
+
+.btn-dictate.is-recording .voice-bars {
+  display: inline-flex;
+}
+
+.voice-bar {
+  width: 3.5px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: rgba(250, 247, 241, 0.88);
+  transform-origin: center;
+}
+
+.btn-dictate.is-recording .voice-bar:nth-child(1) {
+  animation: voice-wave 1.05s ease-in-out infinite;
+}
+
+.btn-dictate.is-recording .voice-bar:nth-child(2) {
+  animation: voice-wave 0.85s ease-in-out 0.18s infinite;
+}
+
+.btn-dictate.is-recording .voice-bar:nth-child(3) {
+  animation: voice-wave 1.15s ease-in-out 0.34s infinite;
+}
+
+/* Idle hardware switch – deep Nordic spruce */
 .btn-dictate.is-idle {
-  background-color: var(--accent-sage);
-  border-color: var(--accent-sage-hover);
-  box-shadow: 0 3px 10px rgba(61, 107, 82, 0.22);
+  background: linear-gradient(180deg, var(--spruce-hi) 0%, var(--spruce) 100%);
+  border-color: var(--spruce-lo);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 2.5px 0 var(--spruce-bevel),
+    0 10px 22px -6px rgba(29, 59, 47, 0.32);
 }
 
 .btn-dictate.is-idle:hover:not(:disabled) {
-  background-color: var(--accent-sage-hover);
+  background: linear-gradient(180deg, #3E765F 0%, #33634F 100%);
 }
 
 .btn-dictate.is-idle:active:not(:disabled) {
-  background-color: var(--accent-sage-hover);
-  transform: scale(0.99);
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.20),
+    0 0.5px 0 var(--spruce-bevel),
+    0 3px 8px -2px rgba(29, 59, 47, 0.24);
 }
 
+/* Active recording switch – muted Nordic terracotta with breathing glow */
 .btn-dictate.is-recording {
-  background-color: var(--accent-terracotta);
-  border-color: var(--terracotta-border);
-  animation: recording-pulse 1.6s ease-in-out infinite;
+  background: linear-gradient(180deg, var(--terracotta-hi) 0%, var(--terracotta) 100%);
+  border-color: var(--terracotta-lo);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 2.5px 0 var(--terracotta-bevel),
+    0 0 0 0 rgba(168, 66, 52, 0.34);
+  animation: recording-breathe 2s ease-in-out infinite;
 }
 
 .btn-dictate.is-recording:hover {
-  background-color: var(--accent-terracotta-hover);
+  background: linear-gradient(180deg, #C15344 0%, #AE4638 100%);
 }
 
 .btn-dictate.is-recording:active {
-  background-color: var(--accent-terracotta-hover);
-  transform: scale(0.99);
+  transform: translateY(2px);
+  animation: none;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.22),
+    0 0.5px 0 var(--terracotta-bevel),
+    0 3px 8px -2px rgba(116, 41, 31, 0.24);
 }
 
 .btn-dictate:disabled {
-  background-color: var(--ink-muted);
+  background: var(--ink-muted);
   border-color: var(--ink-muted);
   box-shadow: none;
   cursor: not-allowed;
-  opacity: 0.72;
+  opacity: 0.68;
 }
 
+/* 3-Button Bottom Action Row */
 .action-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  padding-top: 2px;
 }
 
 .btn-action {
   min-height: 52px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: var(--radius-md);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
+  letter-spacing: 0.005em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: background-color 100ms ease, transform 80ms ease, opacity 100ms ease;
+  transition: background 110ms ease, transform 75ms ease, box-shadow 90ms ease, border-color 110ms ease;
+}
+
+.btn-action-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
 }
 
 .btn-action:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(1.5px);
 }
 
+/* Del – Muted Fjord Blue */
 .btn-primary {
-  background-color: var(--accent-fjord);
-  color: var(--btn-text-light);
-  border: 1.5px solid var(--accent-fjord-hover);
+  background: linear-gradient(180deg, var(--fjord-hi) 0%, var(--fjord) 100%);
+  color: var(--ink-on-accent);
+  border: 1px solid var(--fjord-lo);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.16),
+    0 1.5px 0 var(--fjord-bevel),
+    0 5px 12px -4px rgba(31, 57, 75, 0.26);
 }
 
 .btn-primary:hover {
-  background-color: var(--accent-fjord-hover);
+  background: linear-gradient(180deg, #467492 0%, #3A6480 100%);
 }
 
 .btn-primary:active {
-  background-color: var(--accent-fjord-hover);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.18),
+    0 0.5px 0 var(--fjord-bevel);
 }
 
+/* Kopier – Warm Linen Keycap */
 .btn-secondary {
-  background-color: var(--surface-subtle);
+  background: linear-gradient(180deg, #FAF6EE 0%, #EFE8DA 100%);
   color: var(--ink-primary);
-  border: 1.5px solid var(--border-sand);
+  border: 1px solid var(--hairline-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 rgba(36, 33, 29, 0.10),
+    0 4px 10px -4px rgba(36, 33, 29, 0.10);
 }
 
 .btn-secondary:hover {
-  background-color: var(--surface-subtle-active);
+  background: linear-gradient(180deg, #FDFBF7 0%, #F4EFE4 100%);
 }
 
 .btn-secondary:active {
-  background-color: var(--surface-subtle-active);
+  background: var(--surface-key-active);
+  box-shadow: inset 0 1px 2px rgba(36, 33, 29, 0.12);
 }
 
+/* Tøm – Subtle Warm Paper + Terracotta Accent */
 .btn-danger-outline {
-  background-color: var(--surface-card);
-  color: var(--accent-terracotta-hover);
-  border: 1.5px solid var(--terracotta-border);
+  background-color: var(--surface-paper);
+  color: var(--terracotta-lo);
+  border: 1px solid var(--terracotta-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 0 rgba(168, 66, 52, 0.12),
+    0 4px 10px -4px rgba(168, 66, 52, 0.08);
 }
 
 .btn-danger-outline:hover {
-  background-color: var(--terracotta-soft);
+  background-color: var(--terracotta-tint);
 }
 
 .btn-danger-outline:active {
   background-color: var(--terracotta-soft);
+  box-shadow: inset 0 1px 2px rgba(142, 53, 41, 0.14);
 }
 
-/* Privacy footer hint */
+/* ---------------------------------------------------------------------------
+ * 4. Ultra-Subtle Privacy Footer Hint
+ * ------------------------------------------------------------------------- */
 .privacy-hint {
-  font-size: 11.5px;
+  font-size: 11px;
   line-height: 1.3;
-  color: var(--ink-muted);
+  color: var(--ink-subtle);
   text-align: center;
+  margin-top: -1px;
 }
 
 .privacy-hint summary {
@@ -474,6 +772,13 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   padding: 2px 4px;
+  opacity: 0.84;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+
+.privacy-hint summary:hover {
+  opacity: 1;
+  color: var(--ink-muted);
 }
 
 .privacy-hint summary::-webkit-details-marker {
@@ -482,66 +787,73 @@ body {
 
 .privacy-hint summary::before {
   content: "ⓘ ";
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .privacy-hint p {
-  margin: 4px 0 0 0;
-  padding: 6px 8px;
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-sand);
-  border-radius: 8px;
-  color: var(--ink-primary);
+  margin: 5px 0 0 0;
+  padding: 8px 10px;
+  background-color: var(--surface-paper);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink-secondary);
   text-align: left;
   font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 2px 8px rgba(36, 33, 29, 0.06);
 }
 
-/* Non-blocking toast */
+/* ---------------------------------------------------------------------------
+ * 5. Toast & Clear Confirmation Dialog
+ * ------------------------------------------------------------------------- */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(168px + env(safe-area-inset-bottom));
+  bottom: calc(176px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   max-width: calc(100vw - 32px);
-  padding: 10px 16px;
+  padding: 9px 16px;
   border-radius: 999px;
   background-color: var(--ink-primary);
-  color: var(--btn-text-light);
-  font-size: 14px;
+  color: var(--ink-on-accent);
+  font-size: 13.5px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   text-align: center;
-  box-shadow: 0 6px 20px rgba(44, 41, 37, 0.28);
+  box-shadow: 0 10px 24px -6px rgba(36, 33, 29, 0.36);
   z-index: 50;
   pointer-events: none;
 }
 
-/* Native dialog (clear confirmation) */
 .confirm-dialog {
-  width: min(350px, calc(100vw - 28px));
-  padding: 20px;
-  border: 1.5px solid var(--border-sand);
+  width: min(346px, calc(100vw - 28px));
+  padding: 22px;
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-lg);
-  background-color: var(--surface-card);
+  background-color: var(--surface-paper);
   color: var(--ink-primary);
-  box-shadow: 0 18px 40px rgba(44, 41, 37, 0.28);
+  box-shadow:
+    inset 0 1px 0 var(--highlight-top),
+    0 24px 48px -12px rgba(36, 33, 29, 0.32);
 }
 
 .confirm-dialog::backdrop {
-  background-color: rgba(44, 41, 37, 0.48);
+  background-color: rgba(36, 33, 29, 0.44);
+  backdrop-filter: blur(2px);
 }
 
 .dialog-title {
-  margin: 0 0 10px 0;
-  font-size: 18px;
-  font-weight: 800;
+  margin: 0 0 8px 0;
+  font-size: 17.5px;
+  font-weight: 750;
   line-height: 1.25;
   color: var(--ink-primary);
 }
 
 .dialog-message {
   margin: 0 0 14px 0;
-  font-size: 15px;
-  line-height: 1.4;
+  font-size: 14.5px;
+  line-height: 1.45;
   color: var(--ink-muted);
 }
 
@@ -550,90 +862,123 @@ body {
   align-items: center;
   gap: 10px;
   margin-bottom: 18px;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--ink-primary);
   cursor: pointer;
 }
 
 .dialog-option input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent-fjord);
+  width: 19px;
+  height: 19px;
+  accent-color: var(--fjord);
 }
 
 .dialog-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 9px;
 }
 
 .btn-dialog {
   min-height: 46px;
-  padding: 0 10px;
-  border-radius: 10px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
   font-family: inherit;
   font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
+  transition: background-color 100ms ease, transform 75ms ease;
+}
+
+.btn-dialog:active {
+  transform: translateY(1px);
 }
 
 .btn-dialog-cancel {
-  background-color: var(--surface-subtle);
+  background-color: var(--surface-key);
   color: var(--ink-primary);
-  border: 1.5px solid var(--border-sand);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-key);
 }
 
 .btn-dialog-cancel:hover,
 .btn-dialog-cancel:active {
-  background-color: var(--surface-subtle-active);
+  background-color: var(--surface-key-active);
 }
 
 .btn-dialog-confirm {
-  background-color: var(--accent-terracotta);
-  color: var(--btn-text-light);
-  border: 1.5px solid var(--accent-terracotta-hover);
+  background: linear-gradient(180deg, var(--terracotta-hi) 0%, var(--terracotta) 100%);
+  color: var(--ink-on-accent);
+  border: 1px solid var(--terracotta-lo);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 var(--terracotta-bevel);
 }
 
 .btn-dialog-confirm:hover,
 .btn-dialog-confirm:active {
-  background-color: var(--accent-terracotta-hover);
+  background: var(--terracotta-lo);
 }
 
 /* Focus visibility */
 button:focus-visible,
 summary:focus-visible,
 input:focus-visible {
-  outline: 3px solid var(--accent-fjord);
+  outline: 2.5px solid var(--fjord);
   outline-offset: 2px;
 }
 
-/* Animations */
-@keyframes recording-pulse {
+/* ---------------------------------------------------------------------------
+ * 6. Animations & Reduced Motion
+ * ------------------------------------------------------------------------- */
+@keyframes recording-breathe {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(169, 68, 56, 0.42);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+      0 2.5px 0 var(--terracotta-bevel),
+      0 0 0 0 rgba(168, 66, 52, 0.34),
+      0 10px 22px -6px rgba(116, 41, 31, 0.34);
   }
   50% {
-    box-shadow: 0 0 0 7px rgba(169, 68, 56, 0);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+      0 2.5px 0 var(--terracotta-bevel),
+      0 0 0 9px rgba(168, 66, 52, 0),
+      0 12px 26px -6px rgba(168, 66, 52, 0.44);
   }
 }
 
-@keyframes dot-blink {
+@keyframes led-pulse {
   0%,
   100% {
     opacity: 1;
   }
   50% {
-    opacity: 0.35;
+    opacity: 0.38;
+  }
+}
+
+@keyframes voice-wave {
+  0%,
+  100% {
+    transform: scaleY(0.65);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(2.15);
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-dictate.is-recording,
-  .status-listening .status-dot {
+  .status-listening .status-led,
+  .app-shell.is-dictating .interim-indicator,
+  .btn-dictate.is-recording .voice-bar {
     animation: none;
   }
 }

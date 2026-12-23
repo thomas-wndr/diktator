@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#F4EFE6">
+  <meta name="theme-color" content="#F2ECE1">
   <meta name="description" content="Diktator – enkel feltdiktering på norsk for oppmåling og feltnotater.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,10 +14,10 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="top-bar">
+  <div id="app-shell" class="app-shell">
+    <header class="top-bar" aria-label="Instrumentlinje">
       <div class="gbnr-field">
-        <label for="gbnr-input" class="sr-only">Gbnr (f.eks. 9/7)</label>
+        <label for="gbnr-input" class="gbnr-label">GBNR</label>
         <input
           id="gbnr-input"
           class="gbnr-input"
@@ -26,55 +26,134 @@
           autocomplete="off"
           autocorrect="off"
           spellcheck="false"
-          maxlength="32"
-          placeholder="Gbnr (f.eks. 9/7)"
+          maxlength="24"
+          placeholder="9/7"
           aria-label="Gbnr (f.eks. 9/7)"
         >
       </div>
-      <div class="status-cluster">
+
+      <div class="instrument-cluster">
         <div id="status-badge" class="status-badge status-ready" role="status" aria-live="polite">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="status-text">Klar</span>
+          <span class="status-led" aria-hidden="true"></span>
+          <span id="status-text" class="status-text">Klar</span>
         </div>
+
         <span id="word-count" class="word-count" aria-live="polite">0 ord</span>
+
+        <button
+          type="button"
+          id="btn-sound-toggle"
+          class="btn-sound"
+          aria-label="Lyd på"
+          aria-pressed="true"
+          title="Lyd på"
+        >
+          <svg id="icon-sound-on" class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M11 5.5 6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l4.5 3.5V5.5Z"/>
+            <path d="M15.4 9.2a4.3 4.3 0 0 1 0 5.6"/>
+            <path d="M18.2 6.8a7.8 7.8 0 0 1 0 10.4"/>
+          </svg>
+          <svg id="icon-sound-off" class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" hidden>
+            <path d="M11 5.5 6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l4.5 3.5V5.5Z"/>
+            <path d="m16 9.5 5 5"/>
+            <path d="m21 9.5-5 5"/>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <main class="editor-card">
-      <label for="note-textarea" class="sr-only">Feltnotat</label>
-      <textarea
-        id="note-textarea"
-        class="note-textarea"
-        placeholder="Trykk på START DIKTERING for å begynne…"
-        lang="nb"
-        spellcheck="true"
-      ></textarea>
-      <div id="interim-strip" class="interim-strip" aria-live="polite" aria-atomic="true">
-        <span id="interim-text" class="interim-text is-placeholder">Direkte talevisning vises her…</span>
+    <section class="sheet-deck" aria-label="Feltnotat">
+      <main class="editor-card">
+        <label for="note-textarea" class="sr-only">Feltnotat</label>
+        <textarea
+          id="note-textarea"
+          class="note-textarea"
+          placeholder="Trykk på START DIKTERING for å begynne…"
+          lang="nb"
+          spellcheck="true"
+        ></textarea>
+        <div id="interim-strip" class="interim-strip" aria-live="polite" aria-atomic="true">
+          <span class="interim-indicator" aria-hidden="true"></span>
+          <span id="interim-text" class="interim-text is-placeholder">Direkte talevisning vises her…</span>
+        </div>
+      </main>
+
+      <div class="quick-row" role="group" aria-label="Hurtigvalg for tekst">
+        <button type="button" id="btn-paragraph" class="btn-quick">
+          <svg class="btn-quick-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M15 4v6a2 2 0 0 1-2 2H5"/>
+            <path d="m8 9-3 3 3 3"/>
+          </svg>
+          <span>+ Avsnitt</span>
+        </button>
+        <button type="button" id="btn-bullet" class="btn-quick">
+          <svg class="btn-quick-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="4.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="4.5" cy="13.5" r="1.2" fill="currentColor" stroke="none"/>
+            <path d="M8.5 6.5h7"/>
+            <path d="M8.5 13.5h7"/>
+          </svg>
+          <span>+ Punkt</span>
+        </button>
+        <button type="button" id="btn-undo" class="btn-quick" aria-label="Angre siste frase" disabled>
+          <svg class="btn-quick-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M7.5 6.5H4V3"/>
+            <path d="M4.2 6.5A6 6 0 1 1 5.5 14"/>
+          </svg>
+          <span>Angre</span>
+        </button>
       </div>
-    </main>
+    </section>
 
     <section class="thumb-zone" aria-label="Dikteringskontroller">
-      <div class="quick-row" role="group" aria-label="Hurtigvalg for tekst">
-        <button type="button" id="btn-paragraph" class="btn-quick">+ Avsnitt</button>
-        <button type="button" id="btn-bullet" class="btn-quick">+ Punkt</button>
-        <button type="button" id="btn-undo" class="btn-quick" disabled>Angre siste</button>
-      </div>
-
       <button type="button" id="btn-dictate" class="btn-dictate is-idle" aria-pressed="false">
-        <svg id="icon-mic" class="btn-dictate-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.1A5 5 0 0 0 17 11Z"/>
-        </svg>
-        <svg id="icon-stop" class="btn-dictate-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
-          <rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/>
-        </svg>
-        <span id="btn-dictate-label">START DIKTERING</span>
+        <span class="btn-dictate-glyph" aria-hidden="true">
+          <svg id="icon-mic" class="btn-dictate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fill-opacity="0.18"/>
+            <path d="M6 11a6 6 0 0 0 12 0"/>
+            <path d="M12 17v4"/>
+            <path d="M8.5 21h7"/>
+          </svg>
+          <svg id="icon-stop" class="btn-dictate-icon" viewBox="0 0 24 24" focusable="false" hidden>
+            <rect x="6" y="6" width="12" height="12" rx="2.75" fill="currentColor"/>
+          </svg>
+        </span>
+        <span id="btn-dictate-label" class="btn-dictate-label">START DIKTERING</span>
+        <span class="voice-bars" aria-hidden="true">
+          <span class="voice-bar"></span>
+          <span class="voice-bar"></span>
+          <span class="voice-bar"></span>
+        </span>
       </button>
 
       <div class="action-row" role="group" aria-label="Del, kopier og tøm">
-        <button type="button" id="btn-share" class="btn-action btn-primary">Del</button>
-        <button type="button" id="btn-copy" class="btn-action btn-secondary">Kopier</button>
-        <button type="button" id="btn-clear" class="btn-action btn-danger-outline">Tøm</button>
+        <button type="button" id="btn-share" class="btn-action btn-primary">
+          <svg class="btn-action-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M10 12.5V3.5"/>
+            <path d="m6.5 7 3.5-3.5L13.5 7"/>
+            <path d="M4.5 11.5v3.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-3.5"/>
+          </svg>
+          <span>Del</span>
+        </button>
+
+        <button type="button" id="btn-copy" class="btn-action btn-secondary">
+          <svg class="btn-action-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="7" y="6.5" width="9" height="10.5" rx="1.8"/>
+            <path d="M13 6.5V4.8A1.8 1.8 0 0 0 11.2 3H5.8A1.8 1.8 0 0 0 4 4.8v7.4A1.8 1.8 0 0 0 5.8 14H7"/>
+          </svg>
+          <span>Kopier</span>
+        </button>
+
+        <button type="button" id="btn-clear" class="btn-action btn-danger-outline">
+          <svg class="btn-action-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M3.5 5.5h13"/>
+            <path d="M7.5 5.5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5"/>
+            <path d="M5.5 5.5 6.3 15.6a1.5 1.5 0 0 0 1.5 1.4h4.4a1.5 1.5 0 0 0 1.5-1.4L14.5 5.5"/>
+            <path d="M8.5 9v4.5"/>
+            <path d="M11.5 9v4.5"/>
+          </svg>
+          <span>Tøm</span>
+        </button>
       </div>
 
       <details class="privacy-hint">

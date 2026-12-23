@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'diktator_v1_state';
+  const SOUND_STORAGE_KEY = 'diktator_v1_sound_enabled';
   const STORAGE_VERSION = 1;
   const RESTART_DELAY_MS = 200;
   const NETWORK_RETRY_DELAY_MS = 600;
@@ -22,10 +23,14 @@
 
   // DOM references
   const dom = {
+    appShell: document.getElementById('app-shell'),
     gbnrInput: document.getElementById('gbnr-input'),
     statusBadge: document.getElementById('status-badge'),
     statusText: document.getElementById('status-text'),
     wordCount: document.getElementById('word-count'),
+    btnSoundToggle: document.getElementById('btn-sound-toggle'),
+    iconSoundOn: document.getElementById('icon-sound-on'),
+    iconSoundOff: document.getElementById('icon-sound-off'),
     noteTextarea: document.getElementById('note-textarea'),
     interimText: document.getElementById('interim-text'),
     btnParagraph: document.getElementById('btn-paragraph'),
@@ -110,6 +115,151 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Calm Web Audio "plopp" sound synthesizer (zero-dependency, lazy init)
+  // ---------------------------------------------------------------------------
+
+  const SoundFX = (() => {
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext || null;
+    let audioCtx = null;
+    let enabled = true;
+
+    function loadPreference() {
+      try {
+        const stored = window.localStorage.getItem(SOUND_STORAGE_KEY);
+        enabled = stored !== 'false';
+      } catch (_) {
+        enabled = true;
+      }
+      return enabled;
+    }
+
+    function savePreference() {
+      try {
+        window.localStorage.setItem(SOUND_STORAGE_KEY, String(enabled));
+      } catch (_) {
+        // Ignore restricted or inaccessible localStorage
+      }
+    }
+
+    function ensureContext() {
+      if (!AudioContextCtor) {
+        return null;
+      }
+      try {
+        if (!audioCtx) {
+          audioCtx = new AudioContextCtor();
+        }
+        if (audioCtx.state === 'suspended') {
+          const resumePromise = audioCtx.resume();
+          if (resumePromise && typeof resumePromise.catch === 'function') {
+            resumePromise.catch(() => {});
+          }
+        }
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playPlopp({ startHz, endHz, sweepSec, totalSec, peakGain, attackSec = 0.005 }) {
+      if (!enabled) {
+        return;
+      }
+      const ctx = ensureContext();
+      if (!ctx) {
+        return;
+      }
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(startHz, now);
+        osc.frequency.exponentialRampToValueAtTime(endHz, now + sweepSec);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1100, now);
+        filter.Q.setValueAtTime(0.7, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + attackSec);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + totalSec);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.onended = () => {
+          try {
+            osc.disconnect();
+            filter.disconnect();
+            gain.disconnect();
+          } catch (_) {
+            // Ignore already-disconnected nodes
+          }
+        };
+
+        osc.start(now);
+        osc.stop(now + totalSec + 0.01);
+      } catch (_) {
+        // Non-fatal in restricted or headless audio contexts
+      }
+    }
+
+    return {
+      init() {
+        return loadPreference();
+      },
+      isEnabled() {
+        return enabled;
+      },
+      toggle() {
+        enabled = !enabled;
+        savePreference();
+        if (enabled) {
+          this.playTap();
+        }
+        return enabled;
+      },
+      playStart() {
+        // Soft warm upward water-drop "plopp": 190 Hz -> 330 Hz over 55ms
+        playPlopp({
+          startHz: 190,
+          endHz: 330,
+          sweepSec: 0.055,
+          totalSec: 0.095,
+          peakGain: 0.07,
+          attackSec: 0.006
+        });
+      },
+      playStop() {
+        // Soft warm downward "plopp": 290 Hz -> 165 Hz over 65ms
+        playPlopp({
+          startHz: 290,
+          endHz: 165,
+          sweepSec: 0.065,
+          totalSec: 0.105,
+          peakGain: 0.06,
+          attackSec: 0.006
+        });
+      },
+      playTap() {
+        // Ultra-subtle muffled tap/micro-plopp: 240 Hz -> 180 Hz over 28ms
+        playPlopp({
+          startHz: 240,
+          endHz: 180,
+          sweepSec: 0.028,
+          totalSec: 0.048,
+          peakGain: 0.035,
+          attackSec: 0.004
+        });
+      }
+    };
+  })();
+
+  // ---------------------------------------------------------------------------
   // UI helpers
   // ---------------------------------------------------------------------------
 
@@ -147,10 +297,27 @@
     dom.btnUndo.disabled = state.undoStack.length === 0;
   }
 
+  function updateSoundButton() {
+    const enabled = SoundFX.isEnabled();
+    const label = enabled ? 'Lyd på' : 'Lyd av';
+    dom.btnSoundToggle.setAttribute('aria-pressed', String(enabled));
+    dom.btnSoundToggle.setAttribute('aria-label', label);
+    dom.btnSoundToggle.title = label;
+    dom.btnSoundToggle.classList.toggle('is-muted', !enabled);
+    if (enabled) {
+      dom.iconSoundOn.removeAttribute('hidden');
+      dom.iconSoundOff.setAttribute('hidden', '');
+    } else {
+      dom.iconSoundOn.setAttribute('hidden', '');
+      dom.iconSoundOff.removeAttribute('hidden');
+    }
+  }
+
   function updateDictateButton() {
     const unsupported = !SpeechRecognitionCtor;
     dom.btnDictate.disabled = unsupported;
     dom.btnDictate.setAttribute('aria-pressed', String(state.isDictating));
+    dom.appShell.classList.toggle('is-dictating', state.isDictating);
 
     if (state.isDictating) {
       dom.btnDictate.classList.remove('is-idle');
@@ -184,7 +351,10 @@
   }
 
   function triggerHaptic(pattern) {
-    if (typeof navigator.vibrate === 'function') {
+    if (
+      typeof navigator.vibrate === 'function' &&
+      (!navigator.userActivation || navigator.userActivation.hasBeenActive)
+    ) {
       try {
         navigator.vibrate(pattern);
       } catch (_) {
@@ -566,7 +736,8 @@
     updateDictateButton();
     setStatus('listening');
     setInterimMessage('', 'placeholder');
-    triggerHaptic(40);
+    SoundFX.playStart();
+    triggerHaptic(35);
     acquireWakeLock();
     startRecognitionSession();
   }
@@ -582,7 +753,8 @@
     updateDictateButton();
     setStatus('ready');
     setInterimMessage('', 'placeholder');
-    triggerHaptic([30, 40, 30]);
+    SoundFX.playStop();
+    triggerHaptic([25, 35, 25]);
     releaseWakeLock();
 
     if (state.recognition) {
@@ -607,6 +779,8 @@
   // ---------------------------------------------------------------------------
 
   function insertParagraph() {
+    SoundFX.playTap();
+    triggerHaptic(12);
     const value = dom.noteTextarea.value;
     const hasMidCursor =
       state.lastCursorPos !== null &&
@@ -639,6 +813,8 @@
   }
 
   function insertBullet() {
+    SoundFX.playTap();
+    triggerHaptic(12);
     const value = dom.noteTextarea.value;
     const hasMidCursor =
       state.lastCursorPos !== null &&
@@ -674,6 +850,8 @@
       return;
     }
 
+    SoundFX.playTap();
+    triggerHaptic(15);
     const entry = state.undoStack.pop();
     const currentValue = dom.noteTextarea.value;
 
@@ -752,6 +930,8 @@
   }
 
   async function handleCopy() {
+    SoundFX.playTap();
+    triggerHaptic(15);
     const { text } = formatExport();
     if (!text) {
       showToast('Ingenting å kopiere enda');
@@ -767,6 +947,8 @@
   }
 
   async function handleShare() {
+    SoundFX.playTap();
+    triggerHaptic(15);
     const { title, text } = formatExport();
     if (!text) {
       showToast('Ingenting å dele enda');
@@ -880,6 +1062,13 @@
     dom.noteTextarea.addEventListener('click', trackManualCursor);
     dom.noteTextarea.addEventListener('keyup', trackManualCursor);
 
+    dom.btnSoundToggle.addEventListener('click', () => {
+      const isNowOn = SoundFX.toggle();
+      updateSoundButton();
+      triggerHaptic(10);
+      showToast(isNowOn ? 'Lyd på' : 'Lyd av', 1600);
+    });
+
     dom.btnParagraph.addEventListener('click', insertParagraph);
     dom.btnBullet.addEventListener('click', insertBullet);
     dom.btnUndo.addEventListener('click', undoLastSpeechPhrase);
@@ -910,7 +1099,9 @@
 
   function init() {
     purgeLegacyDriveSettings();
+    SoundFX.init();
     restoreFromStorage();
+    updateSoundButton();
     updateWordCount();
     updateUndoButton();
     updateDictateButton();
@@ -938,7 +1129,8 @@
     getState: () => ({
       isDictating: state.isDictating,
       status: state.status,
-      undoCount: state.undoStack.length
+      undoCount: state.undoStack.length,
+      soundEnabled: SoundFX.isEnabled()
     })
   });
 

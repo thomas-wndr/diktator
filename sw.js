@@ -1,6 +1,6 @@
 /* Service Worker for Diktator PWA – network-first shell caching for reliable mobile updates */
 
-const CACHE_NAME = 'diktator-shell-v1.2.0';
+const CACHE_NAME = 'diktator-shell-v1.3.0';
 const SHELL_ASSETS = [
   './',
   './index.html',

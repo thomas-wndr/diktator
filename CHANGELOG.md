@@ -2,6 +2,18 @@
 
 Alle vesentlige endringer i prosjektet dokumenteres i denne filen.
 
+## [1.3.0] – 2026-12-24
+
+### Endret
+- **Taktilt nordisk feltinstrument-design:** Gjennomført visuell løft med varm, dempet lys sandbakgrunn (`#F2ECE1`), opphøyd papirark (`#FBF8F3`), tynne hårlinjer, myke skygger og presis typografi med tabulær monospace for `GBNR`, status og ordteller.
+- **Maskinvareinspirert hovedknapp og bunnrad:** Utformet skulpturell `START DIKTERING` / `STOPP`-knapp med taktil trykkdybde, dempet skogsgrønn/terrakotta-finish, rolig pustende glød og 3-søylers stemmeaktivitet under opptak, samt ren 3-knapps bunnrad (`Del`, `Kopier`, `Tøm`) med minimalistiske SVG-ikoner.
+- **Hurtigvalg og stabil forhåndsvisning:** Paret taktile pilleknapper (`+ Avsnitt`, `+ Punkt`, `Angre`) direkte med skrivearket og gjort talevisningsstripen i bunnen rolig og høyde-stabil uten layout-hopp.
+- **Manifest, ikon og Service Worker (`diktator-shell-v1.3.0`):** Synkronisert `manifest.webmanifest` og finpusset `icon.svg` til ny sand- og skogsgrønn palett, samt oppgradert Service Worker-buffer til `diktator-shell-v1.3.0` med nettverk-først.
+
+### Lagt til
+- **Rolig «plopp»-lydtilbakemelding (`SoundFX`):** Lagt til avhengighetsfri Web Audio API-lydmodul med lav, organisk «plopp»-lyd ved start (oppadgående), stopp (nedadgående) og diskret mikro-klikk ved hurtigknapper, `Kopier` og `Del`.
+- **Dempeknapp i toppfeltet:** Lagt til diskret høyttalerikon (`Lyd på` / `Lyd av`) i instrumentlinjen som lagres lokalt i `localStorage` (`diktator_v1_sound_enabled`, på som standard).
+
 ## [1.2.0] – 2026-12-24
 
 ### Fjernet
