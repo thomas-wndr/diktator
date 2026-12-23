@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'diktator_v1_state';
+  const DRIVE_SETTINGS_KEY = 'diktator_v1_drive_settings';
   const STORAGE_VERSION = 1;
   const RESTART_DELAY_MS = 200;
   const NETWORK_RETRY_DELAY_MS = 600;
@@ -26,6 +27,7 @@
     statusBadge: document.getElementById('status-badge'),
     statusText: document.getElementById('status-text'),
     wordCount: document.getElementById('word-count'),
+    btnSettings: document.getElementById('btn-settings'),
     noteTextarea: document.getElementById('note-textarea'),
     interimText: document.getElementById('interim-text'),
     btnParagraph: document.getElementById('btn-paragraph'),
@@ -35,6 +37,7 @@
     btnDictateLabel: document.getElementById('btn-dictate-label'),
     iconMic: document.getElementById('icon-mic'),
     iconStop: document.getElementById('icon-stop'),
+    btnDrive: document.getElementById('btn-drive'),
     btnShare: document.getElementById('btn-share'),
     btnCopy: document.getElementById('btn-copy'),
     btnClear: document.getElementById('btn-clear'),
@@ -42,7 +45,15 @@
     clearDialog: document.getElementById('clear-dialog'),
     clearGbnrCheckbox: document.getElementById('clear-gbnr-checkbox'),
     btnClearCancel: document.getElementById('btn-clear-cancel'),
-    btnClearConfirm: document.getElementById('btn-clear-confirm')
+    btnClearConfirm: document.getElementById('btn-clear-confirm'),
+    settingsDialog: document.getElementById('settings-dialog'),
+    settingsForm: document.getElementById('settings-form'),
+    settingsNotice: document.getElementById('settings-notice'),
+    settingsUrlInput: document.getElementById('settings-url-input'),
+    settingsTokenInput: document.getElementById('settings-token-input'),
+    btnToggleToken: document.getElementById('btn-toggle-token'),
+    btnSettingsClose: document.getElementById('btn-settings-close'),
+    btnSettingsSave: document.getElementById('btn-settings-save')
   };
 
   // Module runtime state
@@ -60,7 +71,8 @@
     consecutiveNetworkErrors: 0,
     lastErrorCode: null,
     lastCursorPos: null,
-    wakeLockSentinel: null
+    wakeLockSentinel: null,
+    isSavingToDrive: false
   };
 
   // ---------------------------------------------------------------------------
@@ -98,6 +110,47 @@
       }
     } catch (_) {
       // Ignore malformed or inaccessible localStorage
+    }
+  }
+
+  function loadDriveSettings() {
+    try {
+      const raw = window.localStorage.getItem(DRIVE_SETTINGS_KEY);
+      if (!raw) {
+        return { webAppUrl: '', token: '' };
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          webAppUrl: typeof parsed.webAppUrl === 'string' ? parsed.webAppUrl.trim() : '',
+          token: typeof parsed.token === 'string' ? parsed.token.trim() : ''
+        };
+      }
+    } catch (_) {
+      // Ignore malformed or inaccessible localStorage
+    }
+    return { webAppUrl: '', token: '' };
+  }
+
+  function saveDriveSettings({ webAppUrl, token }) {
+    const cleanUrl = (webAppUrl || '').trim();
+    const cleanToken = (token || '').trim();
+    try {
+      if (!cleanUrl && !cleanToken) {
+        window.localStorage.removeItem(DRIVE_SETTINGS_KEY);
+        return;
+      }
+      window.localStorage.setItem(
+        DRIVE_SETTINGS_KEY,
+        JSON.stringify({
+          version: STORAGE_VERSION,
+          webAppUrl: cleanUrl,
+          token: cleanToken,
+          updatedAt: new Date().toISOString()
+        })
+      );
+    } catch (_) {
+      // Ignore quota or private-browsing storage errors gracefully
     }
   }
 
@@ -787,6 +840,139 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Google Drive export (Apps Script Web App) & Settings modal
+  // ---------------------------------------------------------------------------
+
+  function setSettingsNotice(message) {
+    if (message) {
+      dom.settingsNotice.textContent = message;
+      dom.settingsNotice.hidden = false;
+    } else {
+      dom.settingsNotice.textContent = '';
+      dom.settingsNotice.hidden = true;
+    }
+  }
+
+  function resetTokenVisibility() {
+    dom.settingsTokenInput.type = 'password';
+    dom.btnToggleToken.textContent = 'Vis';
+    dom.btnToggleToken.setAttribute('aria-label', 'Vis nøkkel');
+    dom.btnToggleToken.setAttribute('aria-pressed', 'false');
+  }
+
+  function toggleTokenVisibility() {
+    const isHidden = dom.settingsTokenInput.type === 'password';
+    dom.settingsTokenInput.type = isHidden ? 'text' : 'password';
+    dom.btnToggleToken.textContent = isHidden ? 'Skjul' : 'Vis';
+    dom.btnToggleToken.setAttribute('aria-label', isHidden ? 'Skjul nøkkel' : 'Vis nøkkel');
+    dom.btnToggleToken.setAttribute('aria-pressed', String(isHidden));
+  }
+
+  function openSettingsDialog(noticeMessage = '') {
+    const { webAppUrl, token } = loadDriveSettings();
+    dom.settingsUrlInput.value = webAppUrl;
+    dom.settingsTokenInput.value = token;
+    resetTokenVisibility();
+    setSettingsNotice(noticeMessage);
+
+    if (typeof dom.settingsDialog.showModal === 'function') {
+      if (!dom.settingsDialog.open) {
+        dom.settingsDialog.showModal();
+      }
+    } else {
+      dom.settingsDialog.setAttribute('open', '');
+    }
+  }
+
+  function closeSettingsDialog() {
+    setSettingsNotice('');
+    resetTokenVisibility();
+    if (dom.settingsDialog.open) {
+      dom.settingsDialog.close();
+    } else {
+      dom.settingsDialog.removeAttribute('open');
+    }
+  }
+
+  function handleSaveSettings(event) {
+    event.preventDefault();
+    const webAppUrl = dom.settingsUrlInput.value.trim();
+    const token = dom.settingsTokenInput.value.trim();
+
+    if (webAppUrl && !/^https:\/\/.+/i.test(webAppUrl)) {
+      setSettingsNotice('Apps Script-lenken må starte med https://');
+      dom.settingsUrlInput.focus();
+      return;
+    }
+
+    saveDriveSettings({ webAppUrl, token });
+    closeSettingsDialog();
+    showToast(webAppUrl ? 'Innstillinger lagret' : 'Disk-innstillinger fjernet');
+  }
+
+  async function handleDriveSave() {
+    if (state.isSavingToDrive) {
+      return;
+    }
+
+    const { webAppUrl, token } = loadDriveSettings();
+    if (!webAppUrl) {
+      openSettingsDialog('Legg inn Apps Script-lenke først');
+      showToast('Legg inn Apps Script-lenke først');
+      return;
+    }
+
+    const text = dom.noteTextarea.value.trim();
+    if (!text) {
+      showToast('Ingenting å lagre ennå');
+      return;
+    }
+
+    const gbnr = dom.gbnrInput.value.trim();
+    state.isSavingToDrive = true;
+    dom.btnDrive.disabled = true;
+    dom.btnDrive.textContent = 'Lagrer…';
+    dom.btnDrive.setAttribute('aria-busy', 'true');
+
+    try {
+      const response = await fetch(webAppUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ token, gbnr, text })
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      let data;
+      try {
+        data = await response.json();
+      } catch (_) {
+        throw new Error('Ugyldig svar fra Apps Script');
+      }
+
+      if (data && data.ok === true) {
+        triggerHaptic(30);
+        const filename = data.filename || data.fileName || data.name || 'feltnotat.txt';
+        showToast(`Lagret i jobb/diktator: ${filename}`, 3600);
+      } else {
+        const message = (data && (data.error || data.message)) || 'Ukjent feil';
+        showToast(`Kunne ikke lagre til Disk: ${message}`, 4000);
+      }
+    } catch (err) {
+      const reason = err && err.message ? err.message : 'Nettverksfeil';
+      showToast(`Kunne ikke lagre til Disk: ${reason}`, 4000);
+    } finally {
+      state.isSavingToDrive = false;
+      dom.btnDrive.disabled = false;
+      dom.btnDrive.textContent = 'Til Disk';
+      dom.btnDrive.removeAttribute('aria-busy');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // Clear confirmation dialog
   // ---------------------------------------------------------------------------
 
@@ -876,9 +1062,24 @@
     dom.btnBullet.addEventListener('click', insertBullet);
     dom.btnUndo.addEventListener('click', undoLastSpeechPhrase);
     dom.btnDictate.addEventListener('click', toggleDictation);
+    dom.btnDrive.addEventListener('click', handleDriveSave);
     dom.btnShare.addEventListener('click', handleShare);
     dom.btnCopy.addEventListener('click', handleCopy);
     dom.btnClear.addEventListener('click', openClearDialog);
+    dom.btnSettings.addEventListener('click', () => openSettingsDialog());
+
+    dom.btnToggleToken.addEventListener('click', toggleTokenVisibility);
+    dom.settingsForm.addEventListener('submit', handleSaveSettings);
+    dom.btnSettingsClose.addEventListener('click', closeSettingsDialog);
+    dom.settingsDialog.addEventListener('click', (event) => {
+      if (event.target === dom.settingsDialog) {
+        closeSettingsDialog();
+      }
+    });
+    dom.settingsDialog.addEventListener('cancel', () => {
+      setSettingsNotice('');
+      resetTokenVisibility();
+    });
 
     dom.btnClearCancel.addEventListener('click', () => {
       if (dom.clearDialog.open) {
@@ -928,6 +1129,8 @@
     formatExport,
     getState: () => ({
       isDictating: state.isDictating,
+      isSavingToDrive: state.isSavingToDrive,
+      hasDriveUrl: Boolean(loadDriveSettings().webAppUrl),
       status: state.status,
       undoCount: state.undoStack.length
     })

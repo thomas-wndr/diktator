@@ -1,6 +1,6 @@
 /* Service Worker for Diktator PWA – caches static app shell for offline field use */
 
-const CACHE_NAME = 'diktator-shell-v1.0.0';
+const CACHE_NAME = 'diktator-shell-v1.1.0';
 const SHELL_ASSETS = [
   './',
   './index.html',

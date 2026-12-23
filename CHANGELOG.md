@@ -2,6 +2,18 @@
 
 Alle vesentlige endringer i prosjektet dokumenteres i denne filen.
 
+## [1.1.0] – 2026-12-24
+
+### Endret
+- **Dus, varm sandpalett (60-30-10):** Erstattet skarpe dagslysfarger med en dempet nordisk sandpalett (`#F4EFE6`, `#FAF7F2`, `#EAE2D3`, `#D6CCB8`, `#2C2925`, `#5E584F`) og semantiske aksenter i dus skogsgrønn (`#3D6B52`), terrakotta (`#A94438`) og fjordblå (`#3B627E`) med høy WCAG-lesbarhet utendørs. Oppdatert `theme-color`, `manifest.webmanifest` og appikon (`icon.svg`) i samme stil.
+- **Oppdatert handlingsrad i bunnen:** Utvidet til fire lettleste mobilknapper (`Til Disk`, `Del`, `Kopier`, `Tøm`) tilpasset `390px` skjermbredde uten tekstbryting.
+- **PWA-hurtigbuffer (`diktator-shell-v1.1.0`):** Oppdatert Service Worker-versjon med `self.skipWaiting()` og automatisk sletting av eldre buffere slik at installerte Android-PWA-er får v1.1.0 umiddelbart ved oppdatering.
+
+### Lagt til
+- **Ett-trykks lagring til Google Disk (`Til Disk`):** Sender feltnotat (`{ token, gbnr, text }`) direkte til brukerens egen Google Apps Script Web App (`jobb > diktator`) via CORS-sikker `POST` (`text/plain;charset=utf-8`), med lastestatus (`Lagrer…`), haptisk bekreftelse ved lagring og trygg feilhåndtering som aldri sletter kladden.
+- **Lokal innstillingsmodal:** Lagt til tannhjulknapp i toppfeltet for å konfigurere Apps Script Web App-URL og hemmelig nøkkel (med vis/skjul-bryter), lagret utelukkende lokalt i nettleserens `localStorage`.
+- **Dokumentasjon:** Oppdatert `SPEC.md` med fargesystem, innstillingslagring og Google Apps Script-protokoll.
+
 ## [1.0.0] – 2026-12-23
 
 ### Lagt til

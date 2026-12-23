@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Diktator ikon">
-  <rect width="512" height="512" rx="108" fill="#15803d"/>
-  <rect x="32" y="32" width="448" height="448" rx="84" fill="none" stroke="#86efac" stroke-opacity="0.35" stroke-width="10"/>
+  <rect width="512" height="512" rx="108" fill="#3D6B52"/>
+  <rect x="32" y="32" width="448" height="448" rx="84" fill="none" stroke="#F4EFE6" stroke-opacity="0.28" stroke-width="10"/>
   <!-- Microphone capsule -->
-  <rect x="196" y="104" width="120" height="196" rx="60" fill="#ffffff"/>
+  <rect x="196" y="104" width="120" height="196" rx="60" fill="#F4EFE6"/>
   <!-- Acoustic grille accents -->
-  <line x1="226" y1="164" x2="286" y2="164" stroke="#15803d" stroke-width="14" stroke-linecap="round"/>
-  <line x1="226" y1="202" x2="286" y2="202" stroke="#15803d" stroke-width="14" stroke-linecap="round"/>
-  <line x1="226" y1="240" x2="286" y2="240" stroke="#15803d" stroke-width="14" stroke-linecap="round"/>
+  <line x1="226" y1="164" x2="286" y2="164" stroke="#3D6B52" stroke-width="14" stroke-linecap="round"/>
+  <line x1="226" y1="202" x2="286" y2="202" stroke="#3D6B52" stroke-width="14" stroke-linecap="round"/>
+  <line x1="226" y1="240" x2="286" y2="240" stroke="#3D6B52" stroke-width="14" stroke-linecap="round"/>
   <!-- Microphone cradle -->
-  <path d="M148 252v14c0 59.6 48.4 108 108 108s108-48.4 108-108v-14" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+  <path d="M148 252v14c0 59.6 48.4 108 108 108s108-48.4 108-108v-14" fill="none" stroke="#F4EFE6" stroke-width="26" stroke-linecap="round"/>
   <!-- Stand & base -->
-  <line x1="256" y1="374" x2="256" y2="424" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
-  <line x1="196" y1="424" x2="316" y2="424" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+  <line x1="256" y1="374" x2="256" y2="424" stroke="#F4EFE6" stroke-width="26" stroke-linecap="round"/>
+  <line x1="196" y1="424" x2="316" y2="424" stroke="#F4EFE6" stroke-width="26" stroke-linecap="round"/>
 </svg>
