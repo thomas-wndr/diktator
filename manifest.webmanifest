@@ -1,0 +1,20 @@
+{
+  "name": "Diktator – Feltnotat",
+  "short_name": "Diktator",
+  "description": "Enkel feltdiktering på norsk for landmåling og grenseoppmåling.",
+  "lang": "nb-NO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#15803d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

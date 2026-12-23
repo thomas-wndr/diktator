@@ -1,0 +1,12 @@
+# Agent & AI instruction files
+.agents/
+GEMINI*.md
+Gemini*.md
+
+# Editor & OS metadata
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs & temporary files
+*.log
